@@ -750,6 +750,15 @@ footer kbd{border:1px solid var(--line);padding:1px 6px;border-radius:4px;backgr
           <span class="mode-note" id="seasonsStatus">No changes.</span>
         </div>
       </div>
+      <div class="tl-admin live-admin">
+        <h2 class="sec" style="margin-top:8px">MONSTER tracklist</h2>
+        <p class="mode-note" style="margin-bottom:12px">Type MONSTER's 12 songs. Only the admin page shows them. Fans can't see them anywhere.</p>
+        <div class="live-grid" id="monsterAdmin"></div>
+        <div class="tl-actions" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+          <button class="btn" type="button" id="saveMonster">Save MONSTER tracklist</button>
+          <span class="mode-note" id="monsterStatus">No changes.</span>
+        </div>
+      </div>
       <div class="admin-cards" style="margin-bottom:56px">
         <section class="acard">
           <h3 id="gbAdminHead">Guestbook</h3>
@@ -1006,6 +1015,20 @@ const Store = {
     const batch = fb.db.batch();
     batch.set(fb.db.collection("adminTokens").doc("now"), { key: adminKey, at: firebase.firestore.FieldValue.serverTimestamp() });
     SEASON_KEYS.forEach(k => batch.set(fb.db.collection("tracklist").doc("seasons-" + k), { pretty: sc(all[k]), killer: [], updatedAt: firebase.firestore.FieldValue.serverTimestamp() }));
+    await batch.commit();
+  },
+  // MONSTER: 12 songs in tracklist/monster, scrambled like LIVE. Admin only.
+  watchMonsterSongs(cb){
+    const un = list => (list || []).map(x => { try { return decodeURIComponent(escape(atob(x))); } catch(e){ return ""; } });
+    if (!fb){ try { cb(un(JSON.parse(localStorage.getItem("pk-monster-songs")))); } catch(e){ cb([]); } return () => {}; }
+    return fb.db.collection("tracklist").doc("monster").onSnapshot(d => cb(d.exists ? un(d.data().pretty) : []), () => {});
+  },
+  async saveMonsterSongs(list){
+    const sc = list.map(x => btoa(unescape(encodeURIComponent(x))));
+    if (!fb){ try { localStorage.setItem("pk-monster-songs", JSON.stringify(sc)); } catch(e){} return; }
+    const batch = fb.db.batch();
+    batch.set(fb.db.collection("adminTokens").doc("now"), { key: adminKey, at: firebase.firestore.FieldValue.serverTimestamp() });
+    batch.set(fb.db.collection("tracklist").doc("monster"), { pretty: sc, killer: [], updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
     await batch.commit();
   },
   async saveLiveSongs(list){
@@ -1806,6 +1829,25 @@ $("#saveSeasons").addEventListener("click", async () => {
   b.disabled = false; b.textContent = "Save SEASONS tracklist";
 });
 renderSeasonsAdmin();
+/* ---------- MONSTER tracklist (admin only; fans never see it) ---------- */
+const MONSTER_LEN = 12;
+let monsterDraft = Array(MONSTER_LEN).fill("");
+function renderMonsterAdmin(){
+  $("#monsterAdmin").innerHTML = monsterDraft.map((t, i) => `<label for="mn-${i}"><span>${String(i + 1).padStart(2, "0")}</span><input id="mn-${i}" data-mn="${i}" maxlength="60" value="${esc(t)}" placeholder="MONSTER song ${i + 1}" autocomplete="off"></label>`).join("");
+}
+document.addEventListener("input", e => {
+  const inp = e.target.closest("[data-mn]"); if (!inp) return;
+  monsterDraft[+inp.dataset.mn] = inp.value;
+  $("#monsterStatus").textContent = "Not saved yet.";
+});
+$("#saveMonster").addEventListener("click", async () => {
+  const b = $("#saveMonster"); b.disabled = true; b.textContent = "Saving…";
+  const clean = monsterDraft.map(x => x.trim());
+  try { await Store.saveMonsterSongs(clean); $("#monsterStatus").textContent = "Saved. Only the admin page shows these."; toast("MONSTER tracklist saved"); }
+  catch(x){ toast("Couldn't save the MONSTER tracklist. Try again."); }
+  b.disabled = false; b.textContent = "Save MONSTER tracklist";
+});
+renderMonsterAdmin();
 $("#saveTracks").addEventListener("click", async () => {
   const b = $("#saveTracks"); b.disabled = true; b.textContent = "Saving…";
   const clean = { pretty: draft.pretty.map(x => x.trim()), killer: draft.killer.map(x => x.trim()) };
@@ -1825,7 +1867,8 @@ const DEFAULT_LEN = 210;
 const slug = n => String(n).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 // Songs that play a different version on the admin page only. Everywhere else (like the shop's digital album) keeps the normal file.
 const ADMIN_VERSIONS = {
-  "pk": "media/pretty-killer/admin-songs/pk-performance.mp3",
+  "pk": "media/pretty-killer/admin-songs/pk-performance.mp3",                 // tour version: dance break remix
+  "lucky": "media/pretty-killer/admin-songs/lucky-performance.mp3",           // tour version
   "sincerely-carrie": "media/pretty-killer/admin-songs/sincerely-carrie-tour.mp3",   // the tour exclusive version
 };
 const songFile = (side, i, name) => {
@@ -2340,6 +2383,16 @@ function watchSeasonsOnce(){
   });
 }
 
+let monsterUnwatch = null;
+function watchMonsterOnce(){
+  if (monsterUnwatch) return;
+  monsterUnwatch = Store.watchMonsterSongs(list => {
+    if ($("#monsterStatus").textContent === "Not saved yet.") return;
+    monsterDraft = Array.from({ length: MONSTER_LEN }, (_, i) => (list || [])[i] || "");
+    renderMonsterAdmin();
+  });
+}
+
 /* ---------- router ---------- */
 async function route(){
   const h = location.hash.replace("#", "");
@@ -2365,7 +2418,7 @@ async function route(){
   if (current.view === "vintage") openMemories();
   if (current.view !== "event" && current.unwatch){ current.unwatch(); current.unwatch = null; }
   if (isShow) openEvent(h.slice(5));
-  if (isAdmin){ openAdmin(); watchSeasonsOnce(); }
+  if (isAdmin){ openAdmin(); watchSeasonsOnce(); watchMonsterOnce(); }
   if (h === "mine"){ const m = $("#mine"); if (!m.hidden) m.scrollIntoView(); }
   else window.scrollTo(0, 0);
 }
