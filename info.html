@@ -97,20 +97,19 @@ footer a{color:inherit}
 
   <span class="eyebrow">Everything you need to know</span>
   <h1>Show day</h1>
-  <p class="lede">Two shows, one ticket. The <b>Pretty</b> side is in the morning and the <b>Killer</b> side is at night. Your ticket works for both.</p>
+  <p class="lede">Two shows, one ticket. The <b>Killer</b> side is Saturday night, February 27, and the <b>Pretty</b> side is the next morning, Sunday, February 28. Your ticket works for both.</p>
 
   <div class="when">
-    <div class="show"><span class="label">Date</span><b id="date"></b><span>Pretty Killer Tour</span></div>
-    <div class="show pretty"><span class="label">AM · Morning show</span><b>Pretty</b><span id="pretty"></span></div>
-    <div class="show killer"><span class="label">PM · Night show</span><b>Killer</b><span id="killer"></span></div>
+    <div class="show killer"><span class="label">Sat, Feb 27, 2027 · Night show</span><b>Killer</b><span id="killer"></span></div>
+    <div class="show pretty"><span class="label">Sun, Feb 28, 2027 · Morning show</span><b>Pretty</b><span id="pretty"></span></div>
   </div>
 
   <span class="eyebrow">Schedule</span>
   <div class="sched">
-    <section class="tl pretty"><h2>Pretty</h2><span class="sub">Morning show · AM</span><ol id="tlPretty"></ol>
-      <div class="menu"><b>Snacks &amp; drinks</b><ul id="menuPretty"></ul></div></section>
-    <section class="tl killer"><h2>Killer</h2><span class="sub">Night show · PM</span><ol id="tlKiller"></ol>
-      <div class="menu"><b>Snacks &amp; drinks</b><ul id="menuKiller"></ul></div></section>
+    <section class="tl killer"><h2>Killer</h2><span class="sub">Saturday, February 27, 2027 · PM</span><ol id="tlKiller"></ol>
+      <div class="menu"><b>Snacks &amp; drinks · on the snack table</b><ul id="menuKiller"></ul></div></section>
+    <section class="tl pretty"><h2>Pretty</h2><span class="sub">Sunday, February 28, 2027 · AM</span><ol id="tlPretty"></ol>
+      <div class="menu"><b>Snacks &amp; drinks · on the snack table</b><ul id="menuPretty"></ul></div></section>
   </div>
 
   <div class="cards">
@@ -146,6 +145,7 @@ footer a{color:inherit}
       <ul>
         <li>Ordered online? Pick it up at the merch stand. Give your <b>name</b> and your <b>order number</b> (like PK-4821).</li>
         <li>Online orders are pre-orders, so you get them at the show.</li>
+        <li><b>Pick up before the show.</b> The stand opens with the doors and closes when the doors close: 7:00–7:10 PM for Killer, 9:00–9:10 AM for Pretty.</li>
         <li>Only at the stand: the <b>Good Morning Sun Tee</b> (Pretty show) and the <b>Killer Glow Tee</b> (Killer show).</li>
       </ul>
     </section>
@@ -153,6 +153,7 @@ footer a{color:inherit}
     <section class="card">
       <h2>During the show</h2>
       <ul>
+        <li>Snacks and drinks are on the snack table. Grab some on your way in.</li>
         <li>See the songs and vote for the ones you want to hear on the <a href="./#tracklist">tracklist</a>.</li>
         <li>The <a href="./#guestbook">guestbook</a> opens 50 minutes after each show starts. Leave Finn a message.</li>
         <li>Take a picture with a Pretty or Killer frame in the <a href="booth.html">photo booth</a>.</li>
@@ -181,7 +182,6 @@ footer a{color:inherit}
    SHOW DAY INFO: fill these in when they're set. Empty = "To be announced".
    ===================================================================== */
 const INFO = {
-  date:    "",              // e.g. "Saturday, December 12, 2026"
   pretty:  "Arrive 8:45–8:55 AM · Doors 9:00 AM · Show 9:15 AM",
   killer:  "Arrive 6:45–6:55 PM · Doors 7:00 PM · Show 7:15 PM",
   address: "15 Freeman Parkway",
@@ -190,8 +190,8 @@ const INFO = {
 
 /* Same schedule for both shows: Pretty is AM (hours 8, 9, 10), Killer is PM (hours 6, 7, 8). */
 const SCHEDULE = [
-  { t:["8:45–8:55","6:45–6:55"], what:"Recommended arrival time" },
-  { t:["8:57","6:57"],           what:"Finn's first appearance", big:true },
+  { t:["8:45–8:55","6:45–6:55"], what:"Recommended arrival time · wait outside the doors" },
+  { t:["8:57","6:57"],           what:"Finn's first appearance, out where you're waiting", big:true },
   { t:["9:00","7:00"],           what:"Doors open · merch stand opens" },
   { t:["9:10","7:10"],           what:"Doors and merch close · everyone in their seats" },
   { t:["9:10–9:15","7:10–7:15"], what:"Music video teasers, short videos and photos" },
@@ -212,7 +212,6 @@ document.getElementById("menuKiller").innerHTML = MENU.killer.map(m => `<li>${es
 
 const $ = s => document.querySelector(s);
 const tba = (el, v) => { el.textContent = v || "To be announced"; el.classList.toggle("tba", !v); };
-tba($("#date"), INFO.date);
 tba($("#pretty"), INFO.pretty);
 tba($("#killer"), INFO.killer);
 $("#addr").textContent = INFO.address;
