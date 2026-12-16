@@ -767,6 +767,12 @@ footer kbd{border:1px solid var(--line);padding:1px 6px;border-radius:4px;backgr
           <div class="gb-list" id="gbAdmin"></div>
         </section>
         <section class="acard">
+          <h3 id="qaHead">Q&amp;A questions</h3>
+          <p class="mode-note">Questions fans sent from the <a href="info.html">show day page</a> for the Q&amp;A after the show. Delete one once you've answered it.</p>
+          <div class="np-ctrl" id="qaPick"></div>
+          <div class="gb-list" id="qaAdmin"></div>
+        </section>
+        <section class="acard">
           <h3 id="votesHead">Song votes</h3>
           <div id="votesAdmin"></div>
           <div id="votesReset"></div>
@@ -1104,6 +1110,15 @@ const Store = {
       try { localStorage.setItem("pk-guestbook", JSON.stringify(l)); } catch(e){} Demo.notify(); return; }
     const ref = fb.db.collection("guestbook").doc(id);
     await this.adminWrite(b => action === "delete" ? b.delete(ref) : b.update(ref, { approved: action === "approve" }));
+  },
+  // ---- Q&A questions from the show day page: { name, question, show, createdAt }
+  watchQuestions(cb){
+    if (!fb){ const f = () => { let l = []; try { l = JSON.parse(localStorage.getItem("pk-questions")) || []; } catch(e){} cb(l); }; return Demo.watch(f); }
+    return fb.db.collection("questions").onSnapshot(snap => cb(snap.docs.map(d => { const m = d.data({ serverTimestamps: "estimate" }); return { id: d.id, ...m, createdAt: m.createdAt && m.createdAt.toMillis ? m.createdAt.toMillis() : Date.now() }; })), () => cb([]));
+  },
+  async deleteQuestion(id){
+    if (!fb){ let l = []; try { l = JSON.parse(localStorage.getItem("pk-questions")) || []; } catch(e){} try { localStorage.setItem("pk-questions", JSON.stringify(l.filter(q => q.id !== id))); } catch(e){} Demo.notify(); return; }
+    await this.adminWrite(b => b.delete(fb.db.collection("questions").doc(id)));
   },
   // ---- song votes: { picks:["pretty|Song", ...], createdAt }
   watchVotes(cb){
@@ -1507,6 +1522,7 @@ function startAdmin(){
   $("#npSide").value = live && live.on ? live.side : clockSide();
   renderNpFrom(); updateAudioUI(); checkFiles();
   if (!gbAdminUnwatch) gbAdminUnwatch = Store.watchGuestbook(l => { gbAll = l; renderGuestbookAdmin(); }, true);
+  if (!qaUnwatch) qaUnwatch = Store.watchQuestions(l => { qaAll = l; renderQuestionsAdmin(); });
   if (!votesUnwatch) votesUnwatch = Store.watchVotes(l => { votes = l; renderVotesAdmin(); });
   if (!photosUnwatch) photosUnwatch = Store.watchPhotos(l => { photoDocs = l; renderPhotosAdmin(); });
   if (adminUnwatch) return;
@@ -2129,6 +2145,20 @@ document.addEventListener("click", async e => {
   if (b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Tap again to delete"; return; }
   try { await Store.adminWrite(batch => batch.delete(fb.db.collection("photos").doc(b.dataset.photoDel))); }
   catch(err){ toast("That didn't go through. Try again."); }
+});
+
+let qaUnwatch = null, qaAll = [], qaShow = "all";
+function renderQuestionsAdmin(){
+  const lbl = { killer:"Killer", pretty:"Pretty", both:"Both shows" };
+  const list = qaAll.filter(q => qaShow === "all" || q.show === qaShow || q.show === "both").sort((a, b) => a.createdAt - b.createdAt);
+  $("#qaHead").textContent = `Q&A questions · ${qaAll.length}`;
+  $("#qaPick").innerHTML = [["all","All"],["killer","Killer"],["pretty","Pretty"]].map(([k, t]) => `<button class="btn${qaShow === k ? "" : " ghost"}" type="button" data-qa-show="${k}">${t}</button>`).join("");
+  $("#qaAdmin").innerHTML = list.length ? list.map(q => `<article class="gb-msg"><p>${esc(q.question)}</p><footer><b>${esc(q.name)}</b><span>${esc(lbl[q.show] || "")} · ${gbDate(q.createdAt)}</span><span class="acts"><button class="linkish" type="button" data-qa-del="${esc(q.id)}">Delete</button></span></footer></article>`).join("") : `<p class="mode-note">No questions yet.</p>`;
+}
+document.addEventListener("click", async e => {
+  const s = e.target.closest("[data-qa-show]"); if (s){ qaShow = s.dataset.qaShow; return renderQuestionsAdmin(); }
+  const d = e.target.closest("[data-qa-del]"); if (!d) return;
+  try { await Store.deleteQuestion(d.dataset.qaDel); } catch(err){ toast("That didn't go through. Try again."); }
 });
 
 function renderGuestbookAdmin(){

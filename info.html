@@ -78,6 +78,24 @@ h1{margin:10px 0 0;font:900 clamp(56px,12vw,128px)/.9 var(--display)}
 .tl.pretty time{color:#c2368f}
 .tl.killer time{color:#ff3fae}
 .tl li.big span{font-weight:800}
+.tl li.stop span{font-weight:800;color:#e0245e}
+.tl.killer li.stop span{color:#ff5c8a}
+.final{margin:0 0 24px;padding:14px 18px;border:2.5px solid #e0245e;border-radius:var(--radius);background:var(--surface);font:600 15px/1.45 var(--body)}
+.final b{color:#e0245e;text-transform:uppercase;letter-spacing:.06em}
+.wear{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.wear div{padding:12px;border-radius:3px;text-align:center}
+.wear .k{background:#0b0a0c;color:#ff3fae;border:1.5px solid #2c272f}
+.wear .p{background:#ffd3e6;color:#161015;border:1.5px solid #f25fc4}
+.wear b{display:block;font:900 20px/1.1 "Bodoni Moda",Georgia,serif}
+.wear .k b{font:400 20px/1.1 "Anton",Impact,sans-serif;text-transform:uppercase}
+.qa{grid-column:1/-1}
+.qa form{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.qa input,.qa textarea,.qa select{font:16px var(--body);color:var(--ink);background:var(--ground);border:1.5px solid var(--line);border-radius:var(--radius);padding:10px 12px;min-width:0}
+.qa textarea{min-height:90px;resize:vertical}
+.qa .row{display:flex;gap:10px;flex-wrap:wrap}
+.qa .row input{flex:1 1 200px}
+.qa .msg{font:600 13px var(--mono);margin:0}
+.qa .msg.err{color:#e0245e}
 .tl .menu{margin-top:16px;padding-top:14px;border-top:2px solid currentColor}
 .tl .menu b{font:600 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.1em}
 .tl .menu ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
@@ -103,6 +121,8 @@ footer a{color:inherit}
     <div class="show killer"><span class="label">Sat, Feb 27, 2027 · Night show</span><b>Killer</b><span id="killer"></span></div>
     <div class="show pretty"><span class="label">Sun, Feb 28, 2027 · Morning show</span><b>Pretty</b><span id="pretty"></span></div>
   </div>
+
+  <p class="final"><b>No late entry.</b> Nobody comes in after <b>7:14 PM</b> for Killer or <b>9:14 AM</b> for Pretty. That's final, so come early.</p>
 
   <span class="eyebrow">Schedule</span>
   <div class="sched">
@@ -162,11 +182,38 @@ footer a{color:inherit}
     </section>
 
     <section class="card">
+      <h2>What to wear</h2>
+      <p>Dress for the side you're seeing.</p>
+      <div class="wear"><div class="k"><b>Killer</b>Wear black</div><div class="p"><b>Pretty</b>Wear pink</div></div>
+    </section>
+
+    <section class="card">
+      <h2>Coming late?</h2>
+      <ul>
+        <li>The doors close at <b>7:10 PM</b> (Killer) and <b>9:10 AM</b> (Pretty).</li>
+        <li>After <b>7:14 PM</b> / <b>9:14 AM</b>, no one comes in at all. No exceptions.</li>
+      </ul>
+    </section>
+
+    <section class="card">
       <h2>Bring</h2>
       <ul>
         <li>Your order number if you bought merch</li>
         <li id="extra" hidden></li>
       </ul>
+    </section>
+    <section class="card qa">
+      <h2>Questions for the Q&amp;A</h2>
+      <p>After the concert, Finn answers questions. Send yours now and Finn might answer it at the show.</p>
+      <form id="qaForm" novalidate>
+        <div class="row">
+          <input id="qaName" maxlength="40" placeholder="Your name" aria-label="Your name" autocomplete="name">
+          <select id="qaShow" aria-label="Which show"><option value="both">Either show</option><option value="killer">Killer show</option><option value="pretty">Pretty show</option></select>
+        </div>
+        <textarea id="qaQ" maxlength="280" placeholder="Your question for Finn" aria-label="Your question"></textarea>
+        <div class="row" style="align-items:center"><button class="btn" type="submit" id="qaSend">Send question</button><span class="msg" id="qaCount">0 / 280</span></div>
+        <p class="msg" id="qaMsg" role="status"></p>
+      </form>
     </section>
   </div>
 
@@ -195,6 +242,7 @@ const SCHEDULE = [
   { t:["9:00","7:00"],           what:"Doors open · merch stand opens" },
   { t:["9:10","7:10"],           what:"Doors and merch close · everyone in their seats" },
   { t:["9:10–9:15","7:10–7:15"], what:"Music video teasers, short videos and photos" },
+  { t:["9:14","7:14"],           what:"Last chance to come in. No one gets in after this.", stop:true },
   { t:["9:15","7:15"],           what:"Intro film · concert starts", big:true },
   { t:["9:15–10:05","7:15–8:05"],what:"Concert", big:true },
   { t:["10:05–10:15","8:05–8:15"],what:"Photos and Q&A" }
@@ -204,7 +252,7 @@ const MENU = {
   killer: ["Popcorn","Strawberry lemonade","Shirley Temples","Water"]
 };
 const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const tl = (i, ap) => SCHEDULE.map(r => `<li${r.big?' class="big"':''}><time>${esc(r.t[i])} ${ap}</time><span>${esc(r.what)}</span></li>`).join("");
+const tl = (i, ap) => SCHEDULE.map(r => `<li${r.big?' class="big"':r.stop?' class="stop"':''}><time>${esc(r.t[i])} ${ap}</time><span>${esc(r.what)}</span></li>`).join("");
 document.getElementById("tlPretty").innerHTML = tl(0, "AM");
 document.getElementById("tlKiller").innerHTML = tl(1, "PM");
 document.getElementById("menuPretty").innerHTML = MENU.pretty.map(m => `<li>${esc(m)}</li>`).join("");
@@ -218,6 +266,34 @@ $("#addr").textContent = INFO.address;
 $("#mapLink").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(INFO.address);
 if (INFO.bring){ $("#extra").textContent = INFO.bring; $("#extra").hidden = false; }
 document.documentElement.dataset.side = new Date().getHours() < 12 ? "pretty" : "killer";
+
+/* Q&A questions: saved in Firestore (questions/{id}); only the admin page shows them. */
+const FS = "https://firestore.googleapis.com/v1/projects/finn-pretty-killer-tix/databases/(default)/documents";
+const FS_KEY = "AIzaSyDwUNNHtLV-SBcfA00O5lSNW9QlBHR8RKI";
+$("#qaQ").addEventListener("input", () => { $("#qaCount").textContent = `${$("#qaQ").value.length} / 280`; });
+$("#qaForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("#qaName").value.trim().replace(/\s+/g, " ").slice(0, 40), q = $("#qaQ").value.trim().slice(0, 280), msg = $("#qaMsg");
+  msg.className = "msg err";
+  if (!name){ msg.textContent = "Add your name so Finn knows who's asking."; return; }
+  if (!q){ msg.textContent = "Write your question first."; return; }
+  let last = 0; try { last = +localStorage.getItem("pk-qa-last") || 0; } catch(x){}
+  if (Date.now() - last < 30000){ msg.textContent = "You just sent one. Wait a few seconds before sending another."; return; }
+  const b = $("#qaSend"); b.disabled = true; b.textContent = "Sending…"; msg.textContent = "";
+  const id = Array.from(crypto.getRandomValues(new Uint8Array(10)), x => x.toString(16).padStart(2, "0")).join("");
+  try {
+    const r = await fetch(`${FS}:commit?key=${FS_KEY}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ writes: [{
+      update: { name: `projects/finn-pretty-killer-tix/databases/(default)/documents/questions/${id}`,
+        fields: { name: { stringValue: name }, question: { stringValue: q }, show: { stringValue: $("#qaShow").value } } },
+      updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }],
+      currentDocument: { exists: false } }] }) });
+    if (!r.ok) throw new Error(r.status);
+    try { localStorage.setItem("pk-qa-last", String(Date.now())); } catch(x){}
+    $("#qaQ").value = ""; $("#qaCount").textContent = "0 / 280";
+    msg.className = "msg"; msg.textContent = "Sent! Finn will see your question.";
+  } catch(x){ msg.textContent = "Your question didn't send. Try again in a moment."; }
+  b.disabled = false; b.textContent = "Send question";
+});
 </script>
 </body>
 </html>
