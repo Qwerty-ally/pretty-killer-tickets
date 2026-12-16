@@ -63,6 +63,26 @@ h1{margin:10px 0 0;font:900 clamp(56px,12vw,128px)/.9 var(--display)}
 .card p{margin:0 0 8px}
 .card .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .tba{color:var(--muted);font-style:italic}
+.sched{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:8px 0 24px}
+.tl{padding:20px 22px;border-radius:3px}
+.tl.pretty{background:#fffafc;color:#161015;box-shadow:0 18px 28px -14px rgba(120,30,75,.45);border-top:5px solid #f25fc4}
+.tl.killer{background:#141216;color:#f2ecf0;box-shadow:6px 6px 0 0 #ff3fae;border-top:5px solid #ff3fae;border-radius:0}
+.tl h2{margin:0 0 2px;font:900 30px/1.1 "Bodoni Moda",Georgia,serif}
+.tl.killer h2{font:400 30px/1.1 "Anton",Impact,sans-serif;text-transform:uppercase;color:#ff3fae;letter-spacing:.03em}
+.tl .sub{font:600 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.1em;opacity:.7}
+.tl ol{list-style:none;margin:14px 0 0;padding:0}
+.tl li{display:grid;grid-template-columns:118px 1fr;gap:10px;padding:9px 0;border-top:1px dashed rgba(140,90,115,.35)}
+.tl.killer li{border-top-color:#2c272f}
+.tl li:first-child{border-top:0}
+.tl time{font:600 14px "IBM Plex Mono",monospace;white-space:nowrap}
+.tl.pretty time{color:#c2368f}
+.tl.killer time{color:#ff3fae}
+.tl li.big span{font-weight:800}
+.tl .menu{margin-top:16px;padding-top:14px;border-top:2px solid currentColor}
+.tl .menu b{font:600 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.1em}
+.tl .menu ul{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.tl .menu li{display:block;padding:5px 10px;border:1.5px solid currentColor;border-radius:99px;font-size:14px}
+.tl.killer .menu li{border-radius:0;border-color:#ff3fae}
 footer{margin-top:32px;font:12px var(--mono);color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
 footer a{color:inherit}
 </style>
@@ -83,6 +103,14 @@ footer a{color:inherit}
     <div class="show"><span class="label">Date</span><b id="date"></b><span>Pretty Killer Tour</span></div>
     <div class="show pretty"><span class="label">AM · Morning show</span><b>Pretty</b><span id="pretty"></span></div>
     <div class="show killer"><span class="label">PM · Night show</span><b>Killer</b><span id="killer"></span></div>
+  </div>
+
+  <span class="eyebrow">Schedule</span>
+  <div class="sched">
+    <section class="tl pretty"><h2>Pretty</h2><span class="sub">Morning show · AM</span><ol id="tlPretty"></ol>
+      <div class="menu"><b>Snacks &amp; drinks</b><ul id="menuPretty"></ul></div></section>
+    <section class="tl killer"><h2>Killer</h2><span class="sub">Night show · PM</span><ol id="tlKiller"></ol>
+      <div class="menu"><b>Snacks &amp; drinks</b><ul id="menuKiller"></ul></div></section>
   </div>
 
   <div class="cards">
@@ -128,6 +156,7 @@ footer a{color:inherit}
         <li>See the songs and vote for the ones you want to hear on the <a href="./#tracklist">tracklist</a>.</li>
         <li>The <a href="./#guestbook">guestbook</a> opens 50 minutes after each show starts. Leave Finn a message.</li>
         <li>Take a picture with a Pretty or Killer frame in the <a href="booth.html">photo booth</a>.</li>
+        <li>After the concert: photos with Finn and a Q&amp;A.</li>
       </ul>
     </section>
 
@@ -153,11 +182,33 @@ footer a{color:inherit}
    ===================================================================== */
 const INFO = {
   date:    "",              // e.g. "Saturday, December 12, 2026"
-  pretty:  "Doors open 9:00 AM · Doors close 9:10 AM · Show 9:15 AM",
-  killer:  "Doors open 7:00 PM · Doors close 7:10 PM · Show 7:15 PM",
+  pretty:  "Arrive 8:45–8:55 AM · Doors 9:00 AM · Show 9:15 AM",
+  killer:  "Arrive 6:45–6:55 PM · Doors 7:00 PM · Show 7:15 PM",
   address: "15 Freeman Parkway",
   bring:   ""               // one more thing to bring, or leave empty
 };
+
+/* Same schedule for both shows: Pretty is AM (hours 8, 9, 10), Killer is PM (hours 6, 7, 8). */
+const SCHEDULE = [
+  { t:["8:45–8:55","6:45–6:55"], what:"Recommended arrival time" },
+  { t:["8:57","6:57"],           what:"Finn's first appearance", big:true },
+  { t:["9:00","7:00"],           what:"Doors open · merch stand opens" },
+  { t:["9:10","7:10"],           what:"Doors and merch close · everyone in their seats" },
+  { t:["9:10–9:15","7:10–7:15"], what:"Music video teasers, short videos and photos" },
+  { t:["9:15","7:15"],           what:"Intro film · concert starts", big:true },
+  { t:["9:15–10:05","7:15–8:05"],what:"Concert", big:true },
+  { t:["10:05–10:15","8:05–8:15"],what:"Photos and Q&A" }
+];
+const MENU = {
+  pretty: ["Popcorn","Water","Orange juice","Coffee","Hot water","Tea"],
+  killer: ["Popcorn","Strawberry lemonade","Shirley Temples","Water"]
+};
+const esc = v => String(v).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const tl = (i, ap) => SCHEDULE.map(r => `<li${r.big?' class="big"':''}><time>${esc(r.t[i])} ${ap}</time><span>${esc(r.what)}</span></li>`).join("");
+document.getElementById("tlPretty").innerHTML = tl(0, "AM");
+document.getElementById("tlKiller").innerHTML = tl(1, "PM");
+document.getElementById("menuPretty").innerHTML = MENU.pretty.map(m => `<li>${esc(m)}</li>`).join("");
+document.getElementById("menuKiller").innerHTML = MENU.killer.map(m => `<li>${esc(m)}</li>`).join("");
 
 const $ = s => document.querySelector(s);
 const tba = (el, v) => { el.textContent = v || "To be announced"; el.classList.toggle("tba", !v); };
