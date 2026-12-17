@@ -89,6 +89,15 @@ h1{margin:10px 0 0;font:900 clamp(56px,12vw,128px)/.9 var(--display)}
 .wear b{display:block;font:900 20px/1.1 "Bodoni Moda",Georgia,serif}
 .wear .k b{font:400 20px/1.1 "Anton",Impact,sans-serif;text-transform:uppercase}
 .qa{grid-column:1/-1}
+.tl .keep{margin-top:12px;font-size:14px}
+.tl .keep b{font:600 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.1em}
+.coll{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.coll div{padding:12px;border-radius:3px}
+.coll .k{background:#0b0a0c;color:#f2ecf0;border:1.5px solid #2c272f}
+.coll .p{background:#ffd3e6;color:#161015;border:1.5px solid #f25fc4}
+.coll b{display:block;font:900 20px/1.1 "Bodoni Moda",Georgia,serif;margin-bottom:4px}
+.coll .k b{font:400 20px/1.1 "Anton",Impact,sans-serif;text-transform:uppercase;color:#ff3fae}
+.coll ul{margin:0;padding-left:18px;font-size:14px}
 .qa form{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .qa input,.qa textarea,.qa select{font:16px var(--body);color:var(--ink);background:var(--ground);border:1.5px solid var(--line);border-radius:var(--radius);padding:10px 12px;min-width:0}
 .qa textarea{min-height:90px;resize:vertical}
@@ -127,9 +136,11 @@ footer a{color:inherit}
   <span class="eyebrow">Schedule</span>
   <div class="sched">
     <section class="tl killer"><h2>Killer</h2><span class="sub">Saturday, February 27, 2027 · PM</span><ol id="tlKiller"></ol>
-      <div class="menu"><b>Snacks &amp; drinks · on the snack table</b><ul id="menuKiller"></ul></div></section>
+      <div class="menu"><b>Snacks &amp; drinks · on the snack table</b><ul id="menuKiller"></ul>
+        <p class="keep"><b>Collectibles</b><br>5 Killer popcorn buckets and 5 PK cups. Take one or the other, not both.</p></div></section>
     <section class="tl pretty"><h2>Pretty</h2><span class="sub">Sunday, February 28, 2027 · AM</span><ol id="tlPretty"></ol>
-      <div class="menu"><b>Snacks &amp; drinks · on the snack table</b><ul id="menuPretty"></ul></div></section>
+      <div class="menu"><b>Snacks &amp; drinks · on the snack table</b><ul id="menuPretty"></ul>
+        <p class="keep"><b>Collectibles</b><br>5 Pretty popcorn buckets and 5 Worked mugs. Take one or the other, not both.</p></div></section>
   </div>
 
   <div class="cards">
@@ -178,6 +189,20 @@ footer a{color:inherit}
         <li>The <a href="./#guestbook">guestbook</a> opens 50 minutes after each show starts. Leave Finn a message.</li>
         <li>Take a picture with a Pretty or Killer frame in the <a href="booth.html">photo booth</a>.</li>
         <li>After the concert: photos with Finn and a Q&amp;A.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Popcorn buckets &amp; cups</h2>
+      <p>Collectibles to take home, at the snack table.</p>
+      <div class="coll">
+        <div class="k"><b>Killer</b><ul><li>5 Killer popcorn buckets</li><li>5 PK cups</li></ul></div>
+        <div class="p"><b>Pretty</b><ul><li>5 Pretty popcorn buckets</li><li>5 Worked mugs</li></ul></div>
+      </div>
+      <ul>
+        <li>There are 10 at each show for 15 people, so <b>5 people won't get one</b>.</li>
+        <li><b>One per person:</b> a bucket <i>or</i> a cup, not both.</li>
+        <li>Come early if you want one.</li>
       </ul>
     </section>
 
