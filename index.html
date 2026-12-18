@@ -884,7 +884,7 @@ const CONFIG = {
   // Only the SHA-256 of the secret is stored here and in firestore.rules, so
   // reading this code doesn't reveal the link. The secret also lets the admin
   // page move people and release seats.
-  adminHash: "7f7e8f183dea08e5500a77f9546429c5de662a98ee8e5ccc1fe2f5b97ffa23df"
+  adminHash: "0e6ff381697511d9f5a86b4f1cbe8100d3a1a484f6291ae1d19d37693041bbc7"
 };
 
 /* =====================================================================
@@ -2174,7 +2174,7 @@ async function photoKey(){
   if (photoPriv) return photoPriv;
   const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pk-photos:" + adminKey)));
   const d64 = btoa(String.fromCharCode(...d)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
-  return photoPriv = await crypto.subtle.importKey("jwk", { kty:"EC", crv:"P-256", x:"eL2Zq0X5XvjhRwBP34JUGEpPBvOfvODkoZubFbHQq10", y:"JdlPAmOpdQZr3VuGlCA0rqZSIFrsUAo-dLnZ-DMl9kM", d:d64 },
+  return photoPriv = await crypto.subtle.importKey("jwk", { kty:"EC", crv:"P-256", x:"aJ9wXC3xma7xbEyXLLJcfRlzzz1mBAp9rzj13PXldbY", y:"0EwueFJnKutEeQRCUx7xR8BC14dv39gPSyWfCth0cHA", d:d64 },
     { name:"ECDH", namedCurve:"P-256" }, false, ["deriveBits"]);
 }
 async function unlockPhoto(p){

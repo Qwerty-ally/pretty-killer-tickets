@@ -30,7 +30,7 @@ service cloud.firestore {
     // page writes the secret into adminTokens/now (which nobody can read) in
     // the same request as the seat changes, and each change checks that token.
     function isAdminKey(key) {
-      return keyMatches(key, "7f7e8f183dea08e5500a77f9546429c5de662a98ee8e5ccc1fe2f5b97ffa23df");
+      return keyMatches(key, "0e6ff381697511d9f5a86b4f1cbe8100d3a1a484f6291ae1d19d37693041bbc7");
     }
     function adminActing() {
       return getAfter(/databases/$(database)/documents/adminTokens/now).data.at == request.time
