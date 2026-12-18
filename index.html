@@ -239,6 +239,18 @@ h2.sec{font:900 34px/1 var(--display);margin:44px 0 16px}
 
 /* modal */
 .scrim{position:fixed;inset:0;background:rgba(20,8,16,.5);z-index:40}
+/* Recap CD pop-up: 2 weeks after the Pretty Killer seats sell out */
+.recap-scrim{position:fixed;inset:0;background:rgba(10,6,10,.72);z-index:60}
+.recap{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100% - 32px));max-height:calc(100% - 40px);overflow:auto;background:#0b0a0c;color:#f2ecf0;border:2px solid #ff3fae;box-shadow:8px 8px 0 #ff3fae;padding:26px 24px 22px;text-align:center}
+.recap .rx{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;color:#f2ecf0;font-size:28px;line-height:1;cursor:pointer}
+.recap .rtag{display:inline-block;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;background:#ff3fae;color:#0a0a0a;padding:5px 9px}
+.recap h2{margin:12px 0 4px;font:400 40px/.95 "Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.recap .rprice{font:400 46px/1 "Anton",Impact,sans-serif;color:#ff3fae;margin:6px 0 12px}
+.recap ul{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
+.recap li{background:#161318;border:1px solid #2c272f;padding:9px 12px;font:15px/1.4 "Karla",sans-serif}
+.recap li b{color:#ff3fae;margin-right:8px}
+.recap .rbuy{display:block;font:400 22px/1 "Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:#ff3fae;color:#0a0a0a;text-decoration:none;padding:16px;box-shadow:5px 5px 0 #f8d2e1}
+.recap .runtil{margin:12px 0 0;font:600 12px "IBM Plex Mono",monospace;color:#a89dab}
 .modal{position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));max-height:calc(100% - 48px);overflow:auto;background:var(--surface);border-radius:var(--radius);padding:24px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 .modal header{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:14px}
 .modal h2{margin:0;font:900 28px/1.05 var(--display)}
@@ -796,6 +808,22 @@ footer kbd{border:1px solid var(--line);padding:1px 6px;border-radius:4px;backgr
 
 <!-- claim modal -->
 <div class="scrim" id="scrim" hidden></div>
+
+<!-- Recap CD pop-up (2 weeks after the Pretty Killer seats sell out); closing it opens the tracklist -->
+<div class="recap-scrim" id="recapScrim" hidden></div>
+<section class="recap" id="recap" hidden role="dialog" aria-modal="true" aria-labelledby="recapTitle">
+  <button class="rx" type="button" id="recapX" aria-label="Close">×</button>
+  <span class="rtag">Tickets sold out · 2 weeks only</span>
+  <h2 id="recapTitle">Buy the Pretty Killer Recap CD</h2>
+  <div class="rprice">$20</div>
+  <ul>
+    <li><b>10</b>Pretty Killer songs</li>
+    <li><b>+</b>PK (dance break remix)</li>
+    <li><b>+</b>Lucky (tour version)</li>
+  </ul>
+  <a class="rbuy" href="https://qwerty-ally.github.io/pretty-killer-shop/recap-cd.html">Buy the Recap CD</a>
+  <p class="runtil" id="recapUntil"></p>
+</section>
 <section class="modal" id="modal" hidden aria-label="Get your ticket">
   <div id="claimStep">
     <header><h2>Get your free ticket</h2><button class="x" type="button" data-close aria-label="Close">×</button></header>
@@ -917,6 +945,38 @@ async function initFirebase(){
   return fb;
 }
 const ticketId = (show, seat) => `${show}__${seat}`;
+
+/* ---------- Recap CD pop-up ----------
+   For 2 weeks after the Pretty Killer seats sell out, every visit opens with a pop-up for the
+   $20 Recap CD. Closing it (×) shows the tracklist. The seats sold out before this was added,
+   so the 2 weeks start no earlier than RECAP_FROM. */
+const RECAP_FROM = Date.parse("2026-12-18T00:00:00-05:00"), RECAP_DAYS = 14;
+async function recapWindow(){
+  let times = [];
+  if (!fb){ times = Object.values(Demo.read()).filter(t => t.show === "prettykiller").map(t => t.createdAt || Date.now()); }
+  else {
+    const snap = await fb.db.collection("seats").where("show", "==", "prettykiller").get();
+    times = snap.docs.map(d => { const t = d.data().takenAt; return t && t.toMillis ? t.toMillis() : Date.now(); });
+  }
+  if (times.length < SEATS.length) return null;
+  const start = Math.max(Math.max(...times), RECAP_FROM);
+  return { start, end: start + RECAP_DAYS * 864e5 };
+}
+async function showRecapOnce(){
+  if (location.hash.startsWith("#admin-") || adminKey) return;   // not on the admin page
+  let w = null; try { w = await recapWindow(); } catch(e){ return; }
+  const now = Date.now();
+  if (!w || now < w.start || now >= w.end) return;
+  $("#recapUntil").textContent = "On sale until " + new Date(w.end - 1).toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" }) + ".";
+  $("#recap").hidden = false; $("#recapScrim").hidden = false;
+  $("#recapX").focus();
+}
+function closeRecap(){
+  $("#recap").hidden = true; $("#recapScrim").hidden = true;
+  location.hash = "#tracklist";
+}
+document.addEventListener("click", e => { if (e.target.closest("#recapX") || e.target.id === "recapScrim") closeRecap(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#recap").hidden) closeRecap(); });
 
 const Store = {
   // live set of taken seat ids for one show (public: no names)
@@ -2510,6 +2570,7 @@ async function syncMine(){
   }));
   route();
   syncMine();
+  showRecapOnce();
   setInterval(() => { if ((!override || revealed()) && clockSide() !== side) setSide(clockSide()); }, 30000);
 })();
 </script>
