@@ -618,7 +618,7 @@ footer kbd{border:1px solid var(--line);padding:1px 6px;border-radius:4px;backgr
 
 
     <div id="adminBody" hidden>
-      <p style="margin:0 0 14px"><a class="btn ghost" href="./?preview=live" target="_blank" rel="noopener">See what LIVE will look like ↗</a> <a class="btn ghost" href="./?preview=seasons" target="_blank" rel="noopener">See what SEASONS tickets will look like ↗</a> <a class="btn ghost" href="https://qwerty-ally.github.io/vintage-radio/?preview=switch" target="_blank" rel="noopener">Preview the radio switch to PK ↗</a></p>
+      <p style="margin:0 0 14px"><a class="btn ghost" href="./?preview=live" target="_blank" rel="noopener">See what LIVE will look like ↗</a> <a class="btn ghost" href="https://qwerty-ally.github.io/vintage-radio/?preview=switch" target="_blank" rel="noopener">Preview the radio switch to PK ↗</a></p>
       <div class="admin-shows" id="adminShows" role="group" aria-label="Which show's seats"></div>
       <div class="stats" id="stats"></div>
       <section class="acard ci" aria-labelledby="ciHead">
@@ -751,15 +751,6 @@ footer kbd{border:1px solid var(--line);padding:1px 6px;border-radius:4px;backgr
         <div class="tl-save">
           <button class="btn" type="button" id="saveLiveSongs">Save LIVE songs</button>
           <span class="mode-note" id="liveSongsStatus">No changes.</span>
-        </div>
-      </div>
-      <div class="tl-admin live-admin seasons-admin">
-        <h2 class="sec" style="margin-top:8px">SEASONS tracklist</h2>
-        <p class="mode-note" style="margin-bottom:12px">Type the 15 songs for each season. Only the admin page shows them. Fans can't see them anywhere.</p>
-        <div id="seasonsAdmin"></div>
-        <div class="tl-actions" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-          <button class="btn" type="button" id="saveSeasons">Save SEASONS tracklist</button>
-          <span class="mode-note" id="seasonsStatus">No changes.</span>
         </div>
       </div>
       <div class="tl-admin live-admin">
@@ -1884,27 +1875,6 @@ $("#saveLiveSongs").addEventListener("click", async () => {
   catch(x){ toast("Couldn't save the LIVE songs. Try again."); }
   b.disabled = false; b.textContent = "Save LIVE songs";
 });
-/* ---------- SEASONS tracklist (admin only; fans never see it) ---------- */
-let seasonsSongs = {}, seasonsDraft = {};
-SEASON_KEYS.forEach(k => { seasonsSongs[k] = Array(15).fill(""); seasonsDraft[k] = Array(15).fill(""); });
-function renderSeasonsAdmin(){
-  $("#seasonsAdmin").innerHTML = SEASON_KEYS.map(k => `<div class="season-block" style="--sc:${SEASON_INFO[k].c}"><h3>${SEASON_INFO[k].name}</h3><div class="live-grid">${
-    seasonsDraft[k].map((t, i) => `<label for="sn-${k}-${i}"><span>${String(i + 1).padStart(2, "0")}</span><input id="sn-${k}-${i}" data-sn="${k}" data-sn-i="${i}" maxlength="60" value="${esc(t)}" placeholder="${SEASON_INFO[k].name} song ${i + 1}" autocomplete="off"></label>`).join("")
-  }</div></div>`).join("");
-}
-document.addEventListener("input", e => {
-  const inp = e.target.closest("[data-sn]"); if (!inp) return;
-  seasonsDraft[inp.dataset.sn][+inp.dataset.snI] = inp.value;
-  $("#seasonsStatus").textContent = "Not saved yet.";
-});
-$("#saveSeasons").addEventListener("click", async () => {
-  const b = $("#saveSeasons"); b.disabled = true; b.textContent = "Saving…";
-  const clean = {}; SEASON_KEYS.forEach(k => clean[k] = seasonsDraft[k].map(x => x.trim()));
-  try { await Store.saveSeasonsSongs(clean); seasonsSongs = clean; $("#seasonsStatus").textContent = "Saved. Only the admin page shows these."; toast("SEASONS tracklist saved"); }
-  catch(x){ toast("Couldn't save the SEASONS tracklist. Try again."); }
-  b.disabled = false; b.textContent = "Save SEASONS tracklist";
-});
-renderSeasonsAdmin();
 /* ---------- MONSTER tracklist (admin only; fans never see it) ---------- */
 const MONSTER_LEN = 12;
 let monsterDraft = Array(MONSTER_LEN).fill("");
@@ -2464,15 +2434,6 @@ document.addEventListener("keydown", e => {
   else if (typed.endsWith("auto")){ set(null); typed = ""; setSide(clockSide()); toast("Following the clock again"); }
 });
 
-let seasonsUnwatch = null;
-function watchSeasonsOnce(){
-  if (seasonsUnwatch) return;
-  seasonsUnwatch = Store.watchSeasonsSongs(all => {
-    SEASON_KEYS.forEach(k => { seasonsSongs[k] = Array.from({ length: 15 }, (_, i) => (all[k] || [])[i] || ""); });
-    if ($("#seasonsStatus").textContent !== "Not saved yet."){ SEASON_KEYS.forEach(k => seasonsDraft[k] = seasonsSongs[k].slice()); renderSeasonsAdmin(); }
-  });
-}
-
 let monsterUnwatch = null;
 function watchMonsterOnce(){
   if (monsterUnwatch) return;
@@ -2508,7 +2469,7 @@ async function route(){
   if (current.view === "vintage") openMemories();
   if (current.view !== "event" && current.unwatch){ current.unwatch(); current.unwatch = null; }
   if (isShow) openEvent(h.slice(5));
-  if (isAdmin){ openAdmin(); watchSeasonsOnce(); watchMonsterOnce(); }
+  if (isAdmin){ openAdmin(); watchMonsterOnce(); }
   if (h === "mine"){ const m = $("#mine"); if (!m.hidden) m.scrollIntoView(); }
   else window.scrollTo(0, 0);
 }
