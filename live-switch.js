@@ -20,6 +20,8 @@
     document.documentElement.style.overflow = "hidden";
     setTimeout(function(){ location.replace(GO_TO); }, 3000);
   }
-  function check(){ if (Date.now() >= SWITCH_AT){ show(); return true; } return false; }
+  // Finn's private admin link (#admin-...) keeps working after the switch, so LIVE seats can still be managed.
+  function isAdmin(){ return location.hash.indexOf("#admin-") === 0; }
+  function check(){ if (isAdmin()) return false; if (Date.now() >= SWITCH_AT){ show(); return true; } return false; }
   if (!check()){ var t = setInterval(function(){ if (check()) clearInterval(t); }, 15000); }
 })();
