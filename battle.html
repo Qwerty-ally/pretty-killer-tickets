@@ -53,6 +53,7 @@ body{background:var(--ground);color:var(--ink);font:16px/1.5 var(--body);min-hei
 .stage span.done{text-decoration:line-through;opacity:.6}
 
 /* the matchup: two halves */
+.today-list{display:flex;flex-direction:column;gap:26px}
 .match{display:grid;grid-template-columns:1fr 1fr;position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
 .half{padding:22px 20px 20px;display:flex;flex-direction:column;gap:12px;min-height:240px}
 .half.pretty{background:#fffafc;color:#161015;padding-right:44px}
@@ -84,12 +85,14 @@ h2{margin:40px 0 12px;font:900 28px/1.1 var(--display)}
 
 /* the bracket: 4 rounds left to right, scrolls sideways on phones */
 .bracket-scroll{overflow-x:auto;padding:4px 2px 14px;margin:0 -2px}
-.bracket{display:grid;grid-template-columns:repeat(4,minmax(190px,1fr));gap:0 22px;min-width:860px}
+.bracket{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:0 22px;min-width:1020px}
 .col{display:flex;flex-direction:column}
 .col h4{margin:0 0 10px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
 .slots{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
 .m{position:relative;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px}
 .m.now{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.m.bye{border-style:dashed}
+.m.bye .e{padding:9px}
 .m .tag{display:block;font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:5px 9px 0}
 .e{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 9px}
 .e + .e{border-top:1px solid var(--line)}
@@ -128,7 +131,7 @@ h2{margin:40px 0 12px;font:900 28px/1.1 var(--display)}
   <header class="bar"><div class="brand"><b>Finn Shapiro</b></div><span class="label">Pretty Killer Tour</span></header>
 
   <div class="title" aria-label="Pretty versus Killer"><span class="p">Pretty</span><span class="vs">vs</span><span class="k">Killer</span></div>
-  <p class="sub">16 songs, 8 Pretty and 8 Killer, in one bracket. One matchup a day: listen to both snippets and vote. The winner moves on, the loser is out, until one song takes the crown.</p>
+  <p class="sub">All 30 songs, 15 Pretty and 15 Killer, in one bracket. New matchups every day: listen to both snippets and vote. The winner moves on, the loser is out, until one song takes the crown.</p>
 
   <div id="crown"></div>
   <div class="stage" id="stage"></div>
@@ -136,32 +139,35 @@ h2{margin:40px 0 12px;font:900 28px/1.1 var(--display)}
 
   <h2>The bracket</h2>
   <div class="bracket-scroll"><div class="bracket" id="bracket"></div></div>
-  <p class="legend"><span><i></i>Pretty song</span><span class="k"><i></i>Killer song</span><span>A tie goes to the top song.</span></p>
+  <p class="legend"><span><i></i>Pretty song</span><span class="k"><i></i>Killer song</span><span>Sincerely Carrie and PK skip the first round. A tie goes to the top song.</span></p>
 </div>
 <div class="toast" id="toast" hidden></div>
 <audio id="snip" preload="none"></audio>
 
 <script>
 /* =====================================================================
-   THE BRACKET
-   16 songs: Pretty songs 1-8 and Killer songs 1-8 from the tracklist (edited on the admin page).
-   15 matches, one a day starting START (Eastern time), so the final is on day 15.
-     Matches 1-8   Round of 16: Pretty song n vs Killer song n
-     Matches 9-12  Quarterfinals: winner of 1 vs 2, 3 vs 4, 5 vs 6, 7 vs 8
-     Matches 13-14 Semifinals: winner of 9 vs 10, 11 vs 12
-     Match 15      Final: winner of 13 vs 14
+   THE BRACKET: all 30 songs from the tracklist (edited on the admin page), 15 Pretty + 15 Killer.
+   Pretty song 1 (Sincerely Carrie) and Killer song 1 (PK) get a bye: they skip the first round.
+   29 matches over 15 days starting START (Eastern time):
+     Matches 1-14   Round of 32 (days 1-7, 2 a day): Pretty song n+1 vs Killer song n+1
+     Matches 15-22  Round of 16 (days 8-11, 2 a day)
+     Matches 23-26  Quarterfinals (days 12-13, 2 a day)
+     Matches 27-28  Semifinals (day 14)
+     Match 29       Final (day 15)
    A vote is saved as { round: match number, pick: "pretty" for the top song, "killer" for the bottom }.
    A tie (or no votes) sends the top song through.
    Snippets: media/battle/<song-name>.mp3 (lowercase with dashes, like anne.mp3).
    ===================================================================== */
 const START = "2027-02-12T00:00:00-05:00";   // 15 days, Feb 12-26: the final is the day before the Killer show
-const MATCHES = 15;
+const MATCHES = 29;
 const DAY = 24 * 60 * 60 * 1000;
 const SNIPPET_MAX = 15;       // seconds: stops there even if the file is longer
 const STAGES = [
-  { name:"Round of 16", from:1, to:8 }, { name:"Quarterfinals", from:9, to:12 },
-  { name:"Semifinals", from:13, to:14 }, { name:"Final", from:15, to:15 }
+  { name:"Round of 32", from:1, to:14 }, { name:"Round of 16", from:15, to:22 },
+  { name:"Quarterfinals", from:23, to:26 }, { name:"Semifinals", from:27, to:28 }, { name:"Final", from:29, to:29 }
 ];
+// which day (1-15) each match is on
+const dayOf = m => m <= 14 ? Math.ceil(m / 2) : m <= 22 ? 7 + Math.ceil((m - 14) / 2) : m <= 26 ? 11 + Math.ceil((m - 22) / 2) : m <= 28 ? 14 : 15;
 
 const FIREBASE = {
   apiKey: "AIzaSyDwUNNHtLV-SBcfA00O5lSNW9QlBHR8RKI",
@@ -189,21 +195,29 @@ const hasSnip = {};                                               // file -> tru
 /* ---------- matches ---------- */
 const startAt = START ? new Date(START).getTime() : null;
 const stageOf = m => STAGES.find(s => m >= s.from && m <= s.to);
-// feeders: the two earlier matches whose winners meet in match m (matches 9-15)
-const feeders = m => m <= 8 ? null : [2 * (m - 8) - 1, 2 * (m - 8)];
+const song = (side, i) => { const n = (tracks[side][i] || "").trim(); return n ? { name:n, side } : null; };
+// where each Round of 16 spot comes from: a bye song or the winner of a Round of 32 match
+const R16 = [{ bye:"pretty" }, 1, 2, 3, 4, 5, 6, 7, { bye:"killer" }, 8, 9, 10, 11, 12, 13, 14];
+// the two sources of match m: { bye } or a match number whose winner moves on
+function sources(m){
+  if (m <= 14) return null;
+  if (m <= 22){ const j = (m - 15) * 2; return [R16[j], R16[j + 1]]; }
+  if (m <= 26){ const j = (m - 23) * 2; return [15 + j, 16 + j]; }
+  if (m <= 28){ const j = (m - 27) * 2; return [23 + j, 24 + j]; }
+  return [27, 28];
+}
 let M = {};
 function build(){
   M = {};
+  const now = Date.now();
   for (let m = 1; m <= MATCHES; m++){
-    const opens = startAt + (m - 1) * DAY, closes = opens + DAY, now = Date.now();
+    const opens = startAt + (dayOf(m) - 1) * DAY, closes = opens + DAY;
     const state = !startAt || now < opens ? "next" : now < closes ? "now" : "done";
     let top, bot;
-    if (m <= 8){
-      const a = (tracks.pretty[m - 1] || "").trim(), b = (tracks.killer[m - 1] || "").trim();
-      top = a ? { name:a, side:"pretty" } : null; bot = b ? { name:b, side:"killer" } : null;
-    } else {
-      const [f1, f2] = feeders(m);
-      top = M[f1].winner; bot = M[f2].winner;
+    if (m <= 14){ top = song("pretty", m); bot = song("killer", m); }
+    else {
+      const pick = src => typeof src === "number" ? M[src].winner : song(src.bye, 0);
+      const [a, b] = sources(m); top = pick(a); bot = pick(b);
     }
     const v = votes[m] || { pretty:0, killer:0 }, total = v.pretty + v.killer;
     const ready = !!(top && bot);
@@ -236,15 +250,15 @@ function half(x, slot){   // slot: "pretty" = top song, "killer" = bottom song
 function entry(x, slot){
   const song = slot === "pretty" ? x.top : x.bot;
   if (!song){
-    const f = feeders(x.m);
-    return `<div class="e tbd"><span></span><span class="nm">${f ? `Winner of match ${slot === "pretty" ? f[0] : f[1]}` : "To be announced"}</span><span></span></div>`;
+    const f = sources(x.m), from = f && f[slot === "pretty" ? 0 : 1];
+    return `<div class="e tbd"><span></span><span class="nm">${typeof from === "number" ? `Winner of match ${from}` : "To be announced"}</span><span></span></div>`;
   }
   const res = x.state === "done" && x.ready, won = res && x.winner === song;
   return `<div class="e ${song.side === "killer" ? "k" : ""} ${res ? (won ? "win" : "out") : ""}"><span class="dot"></span><span class="nm">${esc(song.name)}</span><span class="pc">${res || (x.state === "now" && myVotes[x.m]) ? pct(x.v[slot], x.total) + "%" : ""}</span></div>`;
 }
 function render(){
   build();
-  const all = Object.values(M), now = all.find(x => x.state === "now"), next = all.filter(x => x.state === "next");
+  const all = Object.values(M), today = all.filter(x => x.state === "now"), now = today[0], next = all.filter(x => x.state === "next");
   const champ = M[MATCHES].winner;
 
   $("#crown").innerHTML = champ
@@ -254,18 +268,23 @@ function render(){
   $("#stage").innerHTML = STAGES.map(s => `<span class="${cur === s ? "on" : !startAt || (cur && s.from > cur.from) ? "" : "done"}">${s.name}</span>`).join("");
 
   if (!startAt){
-    $("#today").innerHTML = `<div class="empty"><b>The bracket starts soon</b><span>16 songs, ${MATCHES} matchups. Check back to vote.</span></div>`;
+    $("#today").innerHTML = `<div class="empty"><b>The bracket starts soon</b><span>30 songs, ${MATCHES} matchups. Check back to vote.</span></div>`;
   } else if (now){
-    $("#today").innerHTML = `<span class="label">Today's matchup · ${now.stage.name} · Match ${now.m} of ${MATCHES}</span>
-      <div class="match" style="margin-top:10px">${half(now, "pretty")}${half(now, "killer")}<span class="vsdot" aria-hidden="true">VS</span></div>
-      <p class="when">${now.ready ? `Voting closes in ${left(now.closes - Date.now())}` : "This matchup's songs aren't ready yet."}${myVotes[now.m] ? " · Thanks for voting!" : ""}</p>`;
+    $("#today").innerHTML = `<div class="today-list">${today.map(x => `<div><span class="label">${today.length > 1 ? "Today's matchups" : "Today's matchup"} · ${x.stage.name} · Match ${x.m} of ${MATCHES}</span>
+      <div class="match" style="margin-top:10px">${half(x, "pretty")}${half(x, "killer")}<span class="vsdot" aria-hidden="true">VS</span></div>
+      <p class="when">${x.ready ? `Voting closes in ${left(x.closes - Date.now())}` : "This matchup's songs aren't ready yet."}${myVotes[x.m] ? " · Thanks for voting!" : ""}</p></div>`).join("")}</div>`;
   } else {
     $("#today").innerHTML = next.length ? `<div class="empty"><b>${next[0].m === 1 ? "The bracket starts soon" : "Next matchup soon"}</b><span>Match ${next[0].m} (${next[0].stage.name}) opens ${when(next[0].opens)}.</span></div>` : "";
   }
 
-  $("#bracket").innerHTML = STAGES.map(s => `<div class="col"><h4>${s.name}</h4><div class="slots">${
-    all.filter(x => x.m >= s.from && x.m <= s.to).map(x => `<div class="m ${x.state === "now" ? "now" : ""}">
-      <span class="tag">Match ${x.m}${startAt ? " · " + day(x.opens) : ""}${x.state === "now" ? " · Today" : ""}</span>${entry(x, "pretty")}${entry(x, "killer")}</div>`).join("")
+  const card = x => `<div class="m ${x.state === "now" ? "now" : ""}">
+      <span class="tag">Match ${x.m}${startAt ? " · " + day(x.opens) : ""}${x.state === "now" ? " · Today" : ""}</span>${entry(x, "pretty")}${entry(x, "killer")}</div>`;
+  const bye = side => { const t = song(side, 0); return `<div class="m bye"><span class="tag">Bye · skips this round</span>${t
+    ? `<div class="e ${side === "killer" ? "k" : ""}"><span class="dot"></span><span class="nm">${esc(t.name)}</span><span class="pc"></span></div>`
+    : `<div class="e tbd"><span></span><span class="nm">To be announced</span><span></span></div>`}</div>`; };
+  $("#bracket").innerHTML = STAGES.map((s, i) => `<div class="col"><h4>${s.name}</h4><div class="slots">${
+    i === 0 ? R16.map(r => typeof r === "number" ? card(M[r]) : bye(r.bye)).join("")
+            : all.filter(x => x.m >= s.from && x.m <= s.to).map(card).join("")
   }</div></div>`).join("");
 }
 

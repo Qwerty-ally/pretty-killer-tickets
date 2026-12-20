@@ -161,7 +161,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(["round", "pick", "createdAt"])
                     && request.resource.data.round is int
-                    && request.resource.data.round >= 1 && request.resource.data.round <= 15
+                    && request.resource.data.round >= 1 && request.resource.data.round <= 29
                     && request.resource.data.pick in ["pretty", "killer"]
                     && request.resource.data.createdAt == request.time;
       allow delete: if adminActing();
