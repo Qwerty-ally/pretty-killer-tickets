@@ -46,11 +46,11 @@ body{background:var(--ground);color:var(--ink);font:16px/1.5 var(--body);min-hei
 .title .k{font:400 clamp(44px,10vw,96px)/1 "Anton",Impact,sans-serif;color:#ff3fae;background:#0b0a0c;padding:4px 14px;text-transform:uppercase;text-shadow:0 0 18px rgba(255,63,174,.6)}
 .sub{max-width:56ch;margin:14px 0 24px;font-size:17px}
 
-.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:24px;background:var(--surface);padding:14px 18px;border-radius:var(--radius);box-shadow:var(--shadow)}
-.score .n{font:900 48px/1 "Bodoni Moda",serif}
-.score .kk .n{font-family:"Anton",Impact,sans-serif;font-weight:400;color:#ff3fae}
-.score .kk{text-align:right}
-.score .mid{text-align:center;font:600 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+/* where we are in the bracket */
+.stage{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:22px}
+.stage span{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:7px 11px;border:1.5px solid var(--line);border-radius:999px;color:var(--muted)}
+.stage span.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.stage span.done{text-decoration:line-through;opacity:.6}
 
 /* the matchup: two halves */
 .match{display:grid;grid-template-columns:1fr 1fr;position:relative;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
@@ -81,28 +81,43 @@ body{background:var(--ground);color:var(--ink);font:16px/1.5 var(--body);min-hei
 
 h2{margin:40px 0 12px;font:900 28px/1.1 var(--display)}
 [data-side="killer"] h2{font-weight:400;text-transform:uppercase}
-.rounds{display:flex;flex-direction:column;gap:8px}
-.round{display:grid;grid-template-columns:auto 1fr auto 1fr;align-items:center;gap:12px;background:var(--surface);padding:12px 16px;border-radius:var(--radius);font-size:15px}
-.round .no{font:600 12px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.round .a{text-align:right}
-.round .w{font-weight:800;color:var(--accent)}
-.round .x{font:600 12px var(--mono);color:var(--muted)}
-.round.next{opacity:.6}
+
+/* the bracket: 4 rounds left to right, scrolls sideways on phones */
+.bracket-scroll{overflow-x:auto;padding:4px 2px 14px;margin:0 -2px}
+.bracket{display:grid;grid-template-columns:repeat(4,minmax(190px,1fr));gap:0 22px;min-width:860px}
+.col{display:flex;flex-direction:column}
+.col h4{margin:0 0 10px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.slots{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.m{position:relative;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px}
+.m.now{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.m .tag{display:block;font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:5px 9px 0}
+.e{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 9px}
+.e + .e{border-top:1px solid var(--line)}
+.e .dot{width:8px;height:8px;border-radius:50%;background:#f25fc4}
+.e.k .dot{background:#0b0a0c;box-shadow:0 0 0 1.5px #ff3fae}
+.e .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e .pc{font:600 12px var(--mono);color:var(--muted)}
+.e.tbd .nm{color:var(--muted);font-style:italic}
+.e.win .nm{font-weight:800;color:var(--accent)}
+.e.out .nm{text-decoration:line-through;opacity:.55}
+.col:not(:last-child) .m::after{content:"";position:absolute;right:-24px;top:50%;width:22px;border-top:1.5px solid var(--line)}
+.col:not(:last-child) .m{overflow:visible}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 0;font:600 12px var(--mono);color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:0;background:#f25fc4}
+.legend .k i{background:#0b0a0c;box-shadow:0 0 0 1.5px #ff3fae}
 .empty{text-align:center;padding:40px 16px;background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--radius)}
 .empty b{display:block;font:900 30px/1.1 var(--display);margin-bottom:6px}
 [data-side="killer"] .empty b{font-weight:400;text-transform:uppercase;color:var(--accent)}
 .crown{text-align:center;padding:28px 16px;margin-bottom:24px;border-radius:var(--radius);box-shadow:var(--shadow)}
 .crown.pretty{background:#fffafc;color:#161015}
 .crown.killer{background:#0b0a0c;color:#ff3fae}
-.crown b{display:block;font:900 clamp(32px,7vw,56px)/1.05 "Bodoni Moda",serif}
+.crown b{display:block;font:900 clamp(32px,7vw,56px)/1.05 "Bodoni Moda",serif;margin:4px 0}
 .crown.killer b{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--ground);padding:10px 18px;border-radius:var(--radius);font-weight:600;font-size:14px}
 @media (max-width:600px){
   .match{grid-template-columns:1fr}
   .vsdot{display:none}
   .half,.half.pretty,.half.killer{min-height:0;padding:20px}
-  .round{grid-template-columns:1fr;gap:2px;text-align:left}
-  .round .a{text-align:left}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -113,35 +128,40 @@ h2{margin:40px 0 12px;font:900 28px/1.1 var(--display)}
   <header class="bar"><div class="brand"><b>Finn Shapiro</b></div><span class="label">Pretty Killer Tour</span></header>
 
   <div class="title" aria-label="Pretty versus Killer"><span class="p">Pretty</span><span class="vs">vs</span><span class="k">Killer</span></div>
-  <p class="sub">One Pretty song and one Killer song go head-to-head every day. Listen to both snippets and vote for your favorite. The side that wins the most days takes the crown.</p>
+  <p class="sub">16 songs, 8 Pretty and 8 Killer, in one bracket. One matchup a day: listen to both snippets and vote. The winner moves on, the loser is out, until one song takes the crown.</p>
 
   <div id="crown"></div>
-  <div class="score" id="score"></div>
+  <div class="stage" id="stage"></div>
   <section id="today"></section>
 
-  <h2 id="pastHead" hidden>Past battles</h2>
-  <div class="rounds" id="past"></div>
-  <h2 id="nextHead" hidden>Coming up</h2>
-  <div class="rounds" id="next"></div>
+  <h2>The bracket</h2>
+  <div class="bracket-scroll"><div class="bracket" id="bracket"></div></div>
+  <p class="legend"><span><i></i>Pretty song</span><span class="k"><i></i>Killer song</span><span>A tie goes to the top song.</span></p>
 </div>
 <div class="toast" id="toast" hidden></div>
 <audio id="snip" preload="none"></audio>
 
 <script>
 /* =====================================================================
-   THE BATTLE
-   START:   when round 1 begins (Eastern time). Empty = "starts soon".
-            Each round lasts one day; round 2 starts 24 hours after round 1, and so on.
-   Songs come from the tracklist (edited on the admin page): round 1 is Pretty song 1
-   vs Killer song 1, round 2 is song 2 vs song 2, and so on. A round with a song still
-   "To be announced" is skipped.
+   THE BRACKET
+   16 songs: Pretty songs 1-8 and Killer songs 1-8 from the tracklist (edited on the admin page).
+   15 matches, one a day starting START (Eastern time), so the final is on day 15.
+     Matches 1-8   Round of 16: Pretty song n vs Killer song n
+     Matches 9-12  Quarterfinals: winner of 1 vs 2, 3 vs 4, 5 vs 6, 7 vs 8
+     Matches 13-14 Semifinals: winner of 9 vs 10, 11 vs 12
+     Match 15      Final: winner of 13 vs 14
+   A vote is saved as { round: match number, pick: "pretty" for the top song, "killer" for the bottom }.
+   A tie (or no votes) sends the top song through.
    Snippets: media/battle/<song-name>.mp3 (lowercase with dashes, like anne.mp3).
-   A song without a snippet says "Snippet coming soon".
    ===================================================================== */
-const START = "2027-02-12T00:00:00-05:00";   // 15 days, ending the day before the Killer show (Feb 26 is the last day)
-const ROUNDS = 15;
+const START = "2027-02-12T00:00:00-05:00";   // 15 days, Feb 12-26: the final is the day before the Killer show
+const MATCHES = 15;
 const DAY = 24 * 60 * 60 * 1000;
 const SNIPPET_MAX = 15;       // seconds: stops there even if the file is longer
+const STAGES = [
+  { name:"Round of 16", from:1, to:8 }, { name:"Quarterfinals", from:9, to:12 },
+  { name:"Semifinals", from:13, to:14 }, { name:"Final", from:15, to:15 }
+];
 
 const FIREBASE = {
   apiKey: "AIzaSyDwUNNHtLV-SBcfA00O5lSNW9QlBHR8RKI",
@@ -162,79 +182,98 @@ const store = {
 let toastTimer;
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2400); }
 
-let db = null, tracks = { pretty:[], killer:[] }, votes = {};   // votes[round] = { pretty:n, killer:n }
-const myVotes = store.get("pk-battle-votes", {});                // round -> "pretty" / "killer" (this device)
+let db = null, tracks = { pretty:[], killer:[] }, votes = {};   // votes[match] = { pretty:n (top song), killer:n (bottom song) }
+const myVotes = store.get("pk-battle-votes", {});                // match -> "pretty" / "killer" (top / bottom) on this device
 const hasSnip = {};                                               // file -> true / false
 
-/* ---------- rounds ---------- */
+/* ---------- matches ---------- */
 const startAt = START ? new Date(START).getTime() : null;
-function roundInfo(r){   // r = 1..ROUNDS
-  const a = (tracks.pretty[r - 1] || "").trim(), b = (tracks.killer[r - 1] || "").trim();
-  const opens = startAt + (r - 1) * DAY, closes = opens + DAY, now = Date.now();
-  const v = votes[r] || { pretty:0, killer:0 }, total = v.pretty + v.killer;
-  const state = !startAt || now < opens ? "next" : now < closes ? "now" : "done";
-  const winner = state !== "done" || !a || !b || v.pretty === v.killer ? null : v.pretty > v.killer ? "pretty" : "killer";
-  return { r, a, b, opens, closes, state, v, total, winner, ready: !!(a && b) };
+const stageOf = m => STAGES.find(s => m >= s.from && m <= s.to);
+// feeders: the two earlier matches whose winners meet in match m (matches 9-15)
+const feeders = m => m <= 8 ? null : [2 * (m - 8) - 1, 2 * (m - 8)];
+let M = {};
+function build(){
+  M = {};
+  for (let m = 1; m <= MATCHES; m++){
+    const opens = startAt + (m - 1) * DAY, closes = opens + DAY, now = Date.now();
+    const state = !startAt || now < opens ? "next" : now < closes ? "now" : "done";
+    let top, bot;
+    if (m <= 8){
+      const a = (tracks.pretty[m - 1] || "").trim(), b = (tracks.killer[m - 1] || "").trim();
+      top = a ? { name:a, side:"pretty" } : null; bot = b ? { name:b, side:"killer" } : null;
+    } else {
+      const [f1, f2] = feeders(m);
+      top = M[f1].winner; bot = M[f2].winner;
+    }
+    const v = votes[m] || { pretty:0, killer:0 }, total = v.pretty + v.killer;
+    const ready = !!(top && bot);
+    const winner = state === "done" && ready ? (v.killer > v.pretty ? bot : top) : null;
+    M[m] = { m, top, bot, opens, closes, state, v, total, ready, winner, stage: stageOf(m) };
+  }
+  return M;
 }
-const allRounds = () => Array.from({ length: ROUNDS }, (_, i) => roundInfo(i + 1));
 
 /* ---------- render ---------- */
 const pct = (n, t) => t ? Math.round(n / t * 100) : 0;
 const when = t => new Date(t).toLocaleString([], { weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit" });
+const day = t => new Date(t).toLocaleDateString([], { month:"short", day:"numeric" });
 function left(ms){ const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000); return h ? `${h}h ${m}m` : `${m}m`; }
-function half(info, side){
-  const name = side === "pretty" ? info.a : info.b, file = name ? `media/battle/${slug(name)}.mp3` : "";
-  const voted = myVotes[info.r], showRes = !!voted || info.state === "done", v = info.v[side];
+const sideName = s => s === "pretty" ? "Pretty" : "Killer";
+function half(x, slot){   // slot: "pretty" = top song, "killer" = bottom song
+  const song = slot === "pretty" ? x.top : x.bot, look = song ? song.side : slot;
+  const file = song ? `media/battle/${slug(song.name)}.mp3` : "";
+  const voted = myVotes[x.m], showRes = !!voted || x.state === "done", v = x.v[slot];
   const snip = hasSnip[file];
-  return `<div class="half ${side}">
-    <span class="side">${side === "pretty" ? "Pretty · AM" : "Killer · PM"}</span>
-    <h3>${name ? esc(name) : `<span class="tba">To be announced</span>`}</h3>
-    ${name ? `<button class="play" type="button" data-play="${esc(file)}" ${snip ? "" : "disabled"}><span class="ic" aria-hidden="true"></span>${snip ? "Play snippet" : snip === false ? "Snippet coming soon" : "Loading…"}</button>` : ""}
+  return `<div class="half ${look}">
+    <span class="side">${song ? (song.side === "pretty" ? "Pretty · AM" : "Killer · PM") : "Waiting"}</span>
+    <h3>${song ? esc(song.name) : `<span class="tba">To be announced</span>`}</h3>
+    ${song ? `<button class="play" type="button" data-play="${esc(file)}" ${snip ? "" : "disabled"}><span class="ic" aria-hidden="true"></span>${snip ? "Play snippet" : snip === false ? "Snippet coming soon" : "Loading…"}</button>` : ""}
     ${showRes
-      ? `<div class="res"><b>${pct(v, info.total)}%</b><span class="meter"><i style="width:${pct(v, info.total)}%"></i></span>${voted === side ? `<span class="mine">Your vote</span>` : ""}</div>`
-      : `<button class="vote" type="button" data-vote="${side}" data-round="${info.r}" ${info.ready && info.state === "now" ? "" : "disabled"}>Vote ${side === "pretty" ? "Pretty" : "Killer"}</button>`}
+      ? `<div class="res"><b>${pct(v, x.total)}%</b><span class="meter"><i style="width:${pct(v, x.total)}%"></i></span>${voted === slot ? `<span class="mine">Your vote</span>` : ""}</div>`
+      : `<button class="vote" type="button" data-vote="${slot}" data-round="${x.m}" ${x.ready && x.state === "now" ? "" : "disabled"}>Vote ${song ? esc(song.name) : ""}</button>`}
   </div>`;
 }
+function entry(x, slot){
+  const song = slot === "pretty" ? x.top : x.bot;
+  if (!song){
+    const f = feeders(x.m);
+    return `<div class="e tbd"><span></span><span class="nm">${f ? `Winner of match ${slot === "pretty" ? f[0] : f[1]}` : "To be announced"}</span><span></span></div>`;
+  }
+  const res = x.state === "done" && x.ready, won = res && x.winner === song;
+  return `<div class="e ${song.side === "killer" ? "k" : ""} ${res ? (won ? "win" : "out") : ""}"><span class="dot"></span><span class="nm">${esc(song.name)}</span><span class="pc">${res || (x.state === "now" && myVotes[x.m]) ? pct(x.v[slot], x.total) + "%" : ""}</span></div>`;
+}
 function render(){
-  const rs = allRounds(), now = rs.find(x => x.state === "now"), done = rs.filter(x => x.state === "done"), next = rs.filter(x => x.state === "next");
-  const pWins = done.filter(x => x.winner === "pretty").length, kWins = done.filter(x => x.winner === "killer").length;
-  $("#score").innerHTML = `<div><span class="label">Pretty</span><div class="n">${pWins}</div></div>
-    <div class="mid">${startAt ? (now ? `Round ${now.r} of ${ROUNDS}` : next.length ? "Next round soon" : "Final score") : "Days won"}</div>
-    <div class="kk"><span class="label">Killer</span><div class="n">${kWins}</div></div>`;
+  build();
+  const all = Object.values(M), now = all.find(x => x.state === "now"), next = all.filter(x => x.state === "next");
+  const champ = M[MATCHES].winner;
 
-  // over: crown the side that won more days
-  const over = startAt && !now && !next.length;
-  $("#crown").innerHTML = over ? (pWins === kWins
-    ? `<div class="crown pretty"><span class="label">It's a tie</span><b>${pWins}–${kWins}</b></div>`
-    : `<div class="crown ${pWins > kWins ? "pretty" : "killer"}"><span class="label">The winner is</span><b>${pWins > kWins ? "Pretty" : "Killer"}</b><span>${Math.max(pWins, kWins)}–${Math.min(pWins, kWins)}</span></div>`) : "";
+  $("#crown").innerHTML = champ
+    ? `<div class="crown ${champ.side}"><span class="label">The champion is</span><b>${esc(champ.name)}</b><span>A ${sideName(champ.side)} song wins Pretty vs Killer</span></div>` : "";
+
+  const cur = now ? now.stage : next.length ? stageOf(next[0].m) : null;
+  $("#stage").innerHTML = STAGES.map(s => `<span class="${cur === s ? "on" : !startAt || (cur && s.from > cur.from) ? "" : "done"}">${s.name}</span>`).join("");
 
   if (!startAt){
-    $("#today").innerHTML = `<div class="empty"><b>The battle starts soon</b><span>${ROUNDS} days, ${ROUNDS} matchups. Check back to vote.</span></div>`;
+    $("#today").innerHTML = `<div class="empty"><b>The bracket starts soon</b><span>16 songs, ${MATCHES} matchups. Check back to vote.</span></div>`;
   } else if (now){
-    $("#today").innerHTML = `<span class="label">Today's battle · Round ${now.r}</span>
+    $("#today").innerHTML = `<span class="label">Today's matchup · ${now.stage.name} · Match ${now.m} of ${MATCHES}</span>
       <div class="match" style="margin-top:10px">${half(now, "pretty")}${half(now, "killer")}<span class="vsdot" aria-hidden="true">VS</span></div>
-      <p class="when">${now.ready ? `Voting closes in ${left(now.closes - Date.now())}` : "This round's songs are still a secret."}${myVotes[now.r] ? " · Thanks for voting!" : ""}</p>`;
+      <p class="when">${now.ready ? `Voting closes in ${left(now.closes - Date.now())}` : "This matchup's songs aren't ready yet."}${myVotes[now.m] ? " · Thanks for voting!" : ""}</p>`;
   } else {
-    $("#today").innerHTML = next.length ? `<div class="empty"><b>Next battle soon</b><span>Round ${next[0].r} opens ${when(next[0].opens)}.</span></div>` : "";
+    $("#today").innerHTML = next.length ? `<div class="empty"><b>${next[0].m === 1 ? "The bracket starts soon" : "Next matchup soon"}</b><span>Match ${next[0].m} (${next[0].stage.name}) opens ${when(next[0].opens)}.</span></div>` : "";
   }
 
-  $("#pastHead").hidden = !done.length;
-  $("#past").innerHTML = done.slice().reverse().map(x => `<div class="round">
-      <span class="no">Round ${x.r}</span>
-      <span class="a ${x.winner === "pretty" ? "w" : ""}">${esc(x.a || "—")} · ${pct(x.v.pretty, x.total)}%</span>
-      <span class="x">vs</span>
-      <span class="${x.winner === "killer" ? "w" : ""}">${esc(x.b || "—")} · ${pct(x.v.killer, x.total)}%${x.ready && !x.winner ? " (tie)" : ""}</span></div>`).join("");
-  // upcoming rounds keep their songs secret
-  const upcoming = startAt ? next.slice(0, 3) : [];
-  $("#nextHead").hidden = !upcoming.length;
-  $("#next").innerHTML = upcoming.map(x => `<div class="round next"><span class="no">Round ${x.r}</span><span class="a">?</span><span class="x">vs</span><span>?</span></div>`).join("")
-    + (startAt && next.length > 3 ? `<p class="label">+ ${next.length - 3} more</p>` : "");
+  $("#bracket").innerHTML = STAGES.map(s => `<div class="col"><h4>${s.name}</h4><div class="slots">${
+    all.filter(x => x.m >= s.from && x.m <= s.to).map(x => `<div class="m ${x.state === "now" ? "now" : ""}">
+      <span class="tag">Match ${x.m}${startAt ? " · " + day(x.opens) : ""}${x.state === "now" ? " · Today" : ""}</span>${entry(x, "pretty")}${entry(x, "killer")}</div>`).join("")
+  }</div></div>`).join("");
 }
 
 /* ---------- snippets ---------- */
 const au = $("#snip");
 async function checkSnips(){
-  const files = allRounds().filter(x => x.state === "now").flatMap(x => [x.a, x.b]).filter(Boolean).map(n => `media/battle/${slug(n)}.mp3`);
+  build();
+  const files = Object.values(M).filter(x => x.state === "now").flatMap(x => [x.top, x.bot]).filter(Boolean).map(t => `media/battle/${slug(t.name)}.mp3`);
   await Promise.all(files.filter(f => !(f in hasSnip)).map(async f => {
     try { const r = await fetch(f, { method:"HEAD", cache:"no-store" }); hasSnip[f] = r.ok; } catch(e){ hasSnip[f] = false; }
   }));
@@ -288,7 +327,7 @@ function loadScript(src){
       snap.docs.forEach(d => { const x = d.data(); (votes[x.round] ||= { pretty:0, killer:0 })[x.pick]++; });
       render();
     });
-  } catch(e){ toast("The battle didn't load. Check your connection and reload."); }
+  } catch(e){ toast("The bracket didn't load. Check your connection and reload."); }
   // move on to the next round when the day changes
   setInterval(() => { if (!document.querySelector(".play.on")) checkSnips(); }, 60000);
 })();
