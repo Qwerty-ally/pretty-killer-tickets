@@ -139,7 +139,7 @@ h2{margin:40px 0 12px;font:900 28px/1.1 var(--display)}
 
   <h2>The bracket</h2>
   <div class="bracket-scroll"><div class="bracket" id="bracket"></div></div>
-  <p class="legend"><span><i></i>Pretty song</span><span class="k"><i></i>Killer song</span><span>Sincerely Carrie and PK skip the first round. A tie goes to the top song.</span></p>
+  <p class="legend"><span><i></i>Pretty song</span><span class="k"><i></i>Killer song</span><span>Sincerely Carrie and PK skip the first round. A tie goes to the top song.</span> <a href="https://qwerty-ally.github.io/live-tickets/pk-bracket.html" style="color:var(--accent)">See all the results &rarr;</a></p>
 </div>
 <div class="toast" id="toast" hidden></div>
 <audio id="snip" preload="none"></audio>
@@ -262,7 +262,7 @@ function render(){
   const champ = M[MATCHES].winner;
 
   $("#crown").innerHTML = champ
-    ? `<div class="crown ${champ.side}"><span class="label">The champion is</span><b>${esc(champ.name)}</b><span>A ${sideName(champ.side)} song wins Pretty vs Killer</span></div>` : "";
+    ? `<div class="crown ${champ.side}"><span class="label">The champion is</span><b>${esc(champ.name)}</b><span>A ${sideName(champ.side)} song wins Pretty vs Killer</span><br><a href="https://qwerty-ally.github.io/live-tickets/pk-bracket.html" style="color:inherit;font-weight:800">See all the results &rarr;</a></div>` : "";
 
   const cur = now ? now.stage : next.length ? stageOf(next[0].m) : null;
   $("#stage").innerHTML = STAGES.map(s => `<span class="${cur === s ? "on" : !startAt || (cur && s.from > cur.from) ? "" : "done"}">${s.name}</span>`).join("");
