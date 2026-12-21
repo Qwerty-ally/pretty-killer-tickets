@@ -239,6 +239,19 @@ h2.sec{font:900 34px/1 var(--display);margin:44px 0 16px}
 
 /* modal */
 .scrim{position:fixed;inset:0;background:rgba(20,8,16,.5);z-index:40}
+/* Holiday Shop pop-up: every visit until 2027 starts */
+.ww-scrim{position:fixed;inset:0;background:rgba(4,10,20,.72);z-index:60}
+.ww{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100% - 32px));max-height:calc(100% - 40px);overflow:auto;background:linear-gradient(160deg,#16314d,#07101c 75%);color:#eef6ff;border:2px solid #9fe7ff;box-shadow:8px 8px 0 #9fe7ff;padding:26px 24px 22px;text-align:center}
+.ww .wx{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;color:#eef6ff;font-size:28px;line-height:1;cursor:pointer}
+.ww .wflake{font-size:44px;line-height:1;color:#fff}
+.ww .wtag{display:inline-block;margin-top:8px;font:600 12px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;background:#9fe7ff;color:#07101c;padding:5px 9px}
+.ww h2{margin:12px 0 4px;font:400 38px/.95 "Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.ww .wprice{font:400 46px/1 "Anton",Impact,sans-serif;color:#9fe7ff;margin:6px 0 10px}
+.ww ul{list-style:none;margin:6px 0 16px;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
+.ww li{background:rgba(15,27,44,.9);border:1px solid #1f3149;padding:8px 12px;font:15px/1.35 "Karla",sans-serif;color:#eef6ff}
+.ww li b{color:#9fe7ff;float:right;font-weight:800}
+.ww .wbuy{display:block;font:400 22px/1 "Anton",Impact,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:#9fe7ff;color:#07101c;text-decoration:none;padding:16px;box-shadow:5px 5px 0 #fff}
+.ww .wuntil{margin:12px 0 0;font:600 12px "IBM Plex Mono",monospace;color:#9fb3c8}
 .modal{position:fixed;z-index:50;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 32px));max-height:calc(100% - 48px);overflow:auto;background:var(--surface);border-radius:var(--radius);padding:24px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
 .modal header{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:14px}
 .modal h2{margin:0;font:900 28px/1.05 var(--display)}
@@ -797,6 +810,24 @@ footer kbd{border:1px solid var(--line);padding:1px 6px;border-radius:4px;backgr
 <!-- claim modal -->
 <div class="scrim" id="scrim" hidden></div>
 
+<!-- Holiday Shop pop-up (every visit until January 1, 2027) -->
+<div class="ww-scrim" id="wwScrim" hidden></div>
+<section class="ww" id="ww" hidden role="dialog" aria-modal="true" aria-labelledby="wwTitle">
+  <button class="wx" type="button" id="wwX" aria-label="Close">&times;</button>
+  <div class="wflake" aria-hidden="true">&#10052;</div>
+  <span class="wtag">Only until Dec 31</span>
+  <h2 id="wwTitle">The Holiday Shop is open</h2>
+  <ul>
+    <li>Winter Wonderland Single CD <b>$20</b></li>
+    <li>Vintage CD <b>$20</b></li>
+    <li>Vintage Tour Exclusive CD <b>$20</b></li>
+    <li>Vintage Deluxe CD <b>$20</b></li>
+    <li>Vintage Bonus Track Edition CD <b>$20</b></li>
+  </ul>
+  <a class="wbuy" href="https://qwerty-ally.github.io/pretty-killer-shop/holiday.html">Go to the Holiday Shop</a>
+  <p class="wuntil">It closes when 2027 starts.</p>
+</section>
+
 <section class="modal" id="modal" hidden aria-label="Get your ticket">
   <div id="claimStep">
     <header><h2>Get your free ticket</h2><button class="x" type="button" data-close aria-label="Close">×</button></header>
@@ -918,6 +949,19 @@ async function initFirebase(){
   return fb;
 }
 const ticketId = (show, seat) => `${show}__${seat}`;
+
+/* ---------- Holiday Shop pop-up ----------
+   Every visit opens with it until midnight Eastern on January 1, 2027. Then it's gone for good. */
+const WW_ENDS = Date.parse("2027-01-01T00:00:00-05:00");
+function showWinterOnce(){
+  if (Date.now() >= WW_ENDS || location.hash.startsWith("#admin-") || adminKey) return;   // not on the admin page
+  $("#ww").hidden = false; $("#wwScrim").hidden = false;
+  $("#wwX").focus();
+}
+function closeWinter(){ $("#ww").hidden = true; $("#wwScrim").hidden = true; }
+document.addEventListener("click", e => { if (e.target.closest("#wwX") || e.target.id === "wwScrim") closeWinter(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#ww").hidden) closeWinter(); });
+setInterval(() => { if (Date.now() >= WW_ENDS && !$("#ww").hidden) closeWinter(); }, 30000);
 
 const Store = {
   // live set of taken seat ids for one show (public: no names)
@@ -2519,6 +2563,7 @@ async function syncMine(){
   }));
   route();
   syncMine();
+  showWinterOnce();
   setInterval(() => { if ((!override || revealed()) && clockSide() !== side) setSide(clockSide()); }, 30000);
 })();
 </script>
